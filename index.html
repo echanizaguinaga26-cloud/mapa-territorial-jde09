@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Mapa territorial de la JDE 09 con consulta de secciones, manzanas, ubicación y navegación de campo." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#9b0058" />
+  <title>Mapa Territorial JDE 09</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">INE</div>
+    <div class="brand-copy">
+      <h1>Mapa Territorial JDE 09</h1>
+      <p>Secciones · Manzanas · Casillas</p>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnLocate" class="icon-btn" title="Mostrar mi ubicación">◎ <span>Mi ubicación</span></button>
+      <button id="btnFitDistrict" class="icon-btn" title="Ver distrito completo">⌂ <span>Distrito</span></button>
+      <button id="btnHelp" class="icon-btn" title="Guía de uso">? <span>Ayuda</span></button>
+    </div>
+
+    <div class="district-badge">
+      <strong>09 Junta Distrital Ejecutiva</strong>
+      <span>Tláhuac, Ciudad de México</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <strong>Explorar territorio</strong>
+        <button id="btnCloseSidebar" class="close-sidebar" aria-label="Cerrar panel">×</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="buscar">Buscar</button>
+        <button class="tab" data-tab="casillas">Casillas</button>
+        <button class="tab" data-tab="capas">Capas</button>
+      </div>
+
+      <section id="tab-buscar" class="tab-pane active">
+        <label for="sectionSelect">Selecciona una sección</label>
+        <select id="sectionSelect"><option value="">— Selecciona —</option></select>
+
+        <label for="blockSelect">Selecciona una manzana</label>
+        <select id="blockSelect" disabled><option value="">— Primero elige sección —</option></select>
+
+        <button id="btnSearch" class="primary" disabled>⌕ Localizar en el mapa</button>
+
+        <div class="divider"></div>
+        <label for="quickSearch">Búsqueda rápida</label>
+        <div class="quick-row">
+          <input id="quickSearch" inputmode="numeric" placeholder="Ej. 1059-13" />
+          <button id="btnQuick" aria-label="Buscar">⌕</button>
+        </div>
+        <small>Formato: sección-manzana</small>
+
+        <div class="divider"></div>
+        <h3>Información del distrito</h3>
+        <dl class="district-info">
+          <div><dt>Entidad</dt><dd>Ciudad de México</dd></div>
+          <div><dt>Distrito</dt><dd>09</dd></div>
+          <div><dt>Secciones</dt><dd id="sectionCount">—</dd></div>
+          <div><dt>Manzanas</dt><dd id="blockCount">—</dd></div>
+          <div><dt>Ubicaciones de casillas</dt><dd id="casillaCount">—</dd></div>
+        </dl>
+      </section>
+
+      <section id="tab-casillas" class="tab-pane">
+        <h3>Buscar ubicación de casillas</h3>
+        <label for="casillaSearch">Sección, lugar o domicilio</label>
+        <div class="quick-row">
+          <input id="casillaSearch" type="search" placeholder="Ej. 1059 o nombre de escuela" disabled />
+          <button id="btnCasillaSearch" aria-label="Buscar casillas" disabled>⌕</button>
+        </div>
+        <p id="casillaStatus" class="note" role="status">Cargando ubicaciones…</p>
+        <label for="casillaSelect">Selecciona una ubicación de casillas</label>
+        <select id="casillaSelect" disabled><option value="">— Cargando ubicaciones —</option></select>
+        <button id="btnCasillaLocate" class="primary" disabled>⌕ Localizar en el mapa</button>
+        <p class="note">Fuente: ubicación de casillas PEF 2024. Cada punto agrupa las casillas (B, C, E, S) instaladas en un mismo domicilio.</p>
+      </section>
+
+      <section id="tab-capas" class="tab-pane">
+        <h3>Capas visibles</h3>
+        <label class="check"><input id="layerDistrict" type="checkbox" checked> <span>Distrito 09</span></label>
+        <label class="check"><input id="layerSections" type="checkbox" checked> <span>Secciones</span></label>
+        <label class="check"><input id="layerBlocks" type="checkbox" checked> <span>Manzanas de la sección elegida</span></label>
+
+        <label class="check"><input id="layerCasillas" type="checkbox" checked> <span>Ubicaciones de casillas</span></label>
+
+        <div class="divider"></div>
+        <h3>Mapa base</h3>
+        <label class="radio"><input type="radio" name="base" value="osm" checked> <span>Calles</span></label>
+        <label class="radio"><input type="radio" name="base" value="satellite"> <span>Satélite</span></label>
+
+        <div class="divider"></div>
+        <p class="note">Las etiquetas aparecen según el nivel de zoom para mantener el mapa limpio.</p>
+      </section>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div id="statusPill" class="status-pill">Selecciona una sección o una manzana</div>
+      <div id="mobileHint" class="mobile-hint">Usa Buscar o Ubicación</div>
+
+      <nav id="mobileNav" class="mobile-bottom-nav" aria-label="Herramientas de campo">
+        <button id="fabLocate" class="mobile-nav-btn accent" type="button" aria-label="Mi ubicación">
+          <span class="mobile-nav-icon">◎</span><span>Ubicación</span>
+        </button>
+        <button id="fabSearch" class="mobile-nav-btn" type="button" aria-label="Buscar sección o manzana">
+          <span class="mobile-nav-icon">⌕</span><span>Buscar</span>
+        </button>
+        <button id="fabLayers" class="mobile-nav-btn" type="button" aria-label="Capas del mapa">
+          <span class="mobile-nav-icon">▱</span><span>Capas</span>
+        </button>
+      </nav>
+
+      <div id="locationCard" class="location-card hidden">
+        <button id="closeLocationCard" class="close-card" aria-label="Cerrar">×</button>
+        <div class="loc-icon">●</div>
+        <div>
+          <strong>Estás aquí</strong>
+          <div id="locationSection">Sección: —</div>
+          <div id="locationBlock">Manzana: —</div>
+          <small id="locationAccuracy"></small>
+        </div>
+      </div>
+    </section>
+
+    <aside id="detailPanel" class="detail-panel hidden" aria-live="polite">
+      <button id="closeDetail" class="close">×</button>
+      <div class="detail-map-icon">⌖</div>
+      <h2 id="detailTitle">Manzana</h2>
+      <h3 id="detailSection">Sección</h3>
+      <dl id="territoryDetails">
+        <div><dt>Municipio</dt><dd id="detailMunicipio">—</dd></div>
+        <div><dt>Localidad</dt><dd id="detailLocalidad">—</dd></div>
+        <div><dt>Tipo</dt><dd id="detailTipo">—</dd></div>
+        <div><dt>ID cartográfico</dt><dd id="detailId">—</dd></div>
+      </dl>
+      <dl id="casillaDetails" hidden>
+        <div><dt>Lugar</dt><dd id="casillaPlace">—</dd></div>
+        <div><dt>Domicilio</dt><dd id="casillaAddress">—</dd></div>
+        <div><dt>Referencia</dt><dd id="casillaReference">—</dd></div>
+        <div><dt>Tipo de domicilio</dt><dd id="casillaPlaceType">—</dd></div>
+        <div><dt>Casillas en el punto</dt><dd id="casillaNumber">—</dd></div>
+      </dl>
+      <button id="btnDirections" class="directions">➤ Cómo llegar <small>Abrir en Google Maps</small></button>
+      <button id="btnCenter" class="secondary">◎ Centrar en el mapa</button>
+      <div class="coords" id="detailCoords"></div>
+    </aside>
+  </main>
+
+  <div id="helpModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="closeHelp" class="close">×</button>
+      <h2>Guía rápida</h2>
+      <ol>
+        <li>Selecciona una <strong>sección</strong>. Puedes navegar directamente a ella o elegir después una <strong>manzana</strong>.</li>
+        <li>En la pestaña <strong>Casillas</strong>, busca por sección, lugar o domicilio y selecciona una ubicación. Usa <strong>Cómo llegar a la casilla</strong> para abrir la ruta.</li>
+        <li>Presiona <strong>Localizar en el mapa</strong>.</li>
+        <li>Usa <strong>Cómo llegar a la sección</strong> o <strong>Cómo llegar a la manzana</strong> para abrir Google Maps.</li>
+        <li>Presiona <strong>Mi ubicación</strong> para conocer automáticamente tu sección y manzana.</li>
+        <li>En celular usa los botones flotantes de <strong>Ubicación, Buscar y Capas</strong>.</li>
+      </ol>
+      <p>También puedes tocar directamente una manzana visible en el mapa.</p>
+      <p><a href="privacy.html" target="_blank" rel="noopener">Política de privacidad</a></p>
+    </div>
+  </div>
+
+  <div class="author-credit" aria-label="Derechos de autor">© 2026 Giovanni López</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="casillas.js?v=3.1.1"></script>
+  <script src="app.js?v=3.1.1"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service Worker no disponible:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

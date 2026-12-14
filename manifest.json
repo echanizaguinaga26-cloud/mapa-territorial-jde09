@@ -1,0 +1,62 @@
+{
+  "name": "Mapa Territorial JDE 09",
+  "short_name": "Mapa JDE 09",
+  "description": "Secciones, manzanas y navegación de campo de la JDE 09.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#9b0058",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "navigation",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Buscar sección o manzana",
+      "short_name": "Buscar",
+      "url": "./?action=search",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mostrar mi ubicación",
+      "short_name": "Ubicación",
+      "url": "./?action=location",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
